@@ -3644,3 +3644,52 @@ h2 {
     transform: scale(1.03);
 }
 
+
+/* Alignement de la section Mes projets */
+
+#projets article {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    padding: 30px 0;
+}
+
+#projets article .image {
+    flex: 0 0 40%;
+    width: 40%;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+#projets article .image img {
+    width: 100% !important;
+    max-width: 350px !important;
+    height: auto !important;
+    display: block;
+    margin: 0 auto;
+}
+
+#projets article .inner {
+    flex: 1;
+    width: auto;
+    padding: 0;
+}
+
+/* Adaptation aux téléphones */
+
+@media screen and (max-width: 736px) {
+    #projets article {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    #projets article .image,
+    #projets article .inner {
+        width: 100%;
+        flex: auto;
+    }
+}
+
+
