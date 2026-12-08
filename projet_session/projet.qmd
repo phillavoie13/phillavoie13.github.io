@@ -1,0 +1,233 @@
+---
+title: "Les pétitions électroniques au Royaume-Uni"
+subtitle: "De la mobilisation citoyenne au débat parlementaire"
+author: "Philippe Lavoie"
+date: 2026-12-07
+lang: fr
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+    code-tools: true
+    code-overflow: wrap
+execute:
+  warning: false
+  message: false
+---
+
+*Université Laval — POL-6078 : Outils numériques en sciences sociales*
+
+# Question de recherche et hypothèse
+
+## Problématique
+
+Les pétitions électroniques constituent un mécanisme de participation permettant aux citoyens de communiquer leurs préférences aux institutions représentatives entre les élections. Leur intérêt démocratique dépend toutefois non seulement de leur capacité à mobiliser la population, mais également des procédures institutionnelles qui encadrent leur traitement. Le Royaume-Uni constitue un terrain particulièrement pertinent : une pétition atteignant 10 000 signatures peut donner lieu à une réponse gouvernementale, tandis que le seuil de 100 000 signatures entraîne sa considération pour un débat parlementaire, sans garantir la tenue de celui-ci.
+
+Ce projet s'inscrit dans une démarche hypothético-déductive et vise à explorer cette articulation entre mobilisation et traitement institutionnel à l'aide d'outils numériques.
+
+**Question de recherche :** Dans quelle mesure le nombre de signatures recueillies par une pétition électronique est-il associé à son traitement parlementaire au Royaume-Uni ?
+
+Le traitement parlementaire est ici opérationnalisé par la tenue d'un débat, et non par l'ensemble des interventions possibles du Parlement.
+
+## Revue de littérature
+
+Lindner et Riehm (2009) montrent que les systèmes de pétitions électroniques se distinguent par leur degré d'institutionnalisation et leur maturité procédurale. Leur comparaison internationale invite à étudier les règles qui organisent la relation entre les citoyens et les institutions. Leston-Bandeira (2019) distingue quatre fonctions des pétitions : la mise en relation, la mobilisation autour d'une cause, le contrôle parlementaire et l'influence sur les politiques publiques. Même lorsque peu de pétitions conduisent à une action concrète, elles peuvent contribuer à l'engagement du public. Wright (2016) souligne également l'importance de distinguer les différentes conceptions du succès, notamment celles des participants eux-mêmes.
+
+La mobilisation numérique est cependant très inégalement répartie. Hale, Margetts et Yasseri (2013), étudiant l'ancien portail de Downing Street, montrent que les pétitions qui connaissent le succès tendent à croître rapidement et que le nombre de signatures du premier jour contribue à expliquer leur popularité finale. Dans le système parlementaire britannique, Blumenau (2020) observe une association entre le soutien local à une pétition et la prise de position favorable des députés lors des débats, modulée par la discipline partisane et la compétition électorale. Ce résultat concerne le comportement des députés pendant les débats plutôt que la probabilité qu'un débat ait lieu.
+
+Il convient néanmoins de distinguer la popularité d'une pétition de son efficacité politique. Olejnik (2024) constate que l'ampleur du soutien n'est pas un facteur déterminant de l'obtention des changements recherchés. Kies et Seidenthal (2020), dans le cas luxembourgeois, mettent en évidence l'importance du contexte politique dans l'appropriation des demandes citoyennes. Martin (2026) souligne pour sa part le rôle actif des pétitionnaires et les possibilités de mobilisation qui découlent des liens formels avec le Parlement, au-delà des seuls seuils numériques.
+
+Ces travaux conduisent à distinguer la mobilisation, l'accès à l'agenda parlementaire et l'influence sur les décisions publiques. Le présent projet porte sur la deuxième dimension. La règle britannique des 100 000 signatures permet d'anticiper une association particulièrement marquée autour de ce seuil.
+
+**Hypothèse :** Plus une pétition électronique recueille de signatures, plus elle est susceptible de faire l'objet d'un débat parlementaire.
+
+## Outils de recherche documentaire
+
+Elicit a été utilisé pour repérer des publications pertinentes à partir de questions formulées en anglais sur les pétitions électroniques, la participation citoyenne et leur traitement institutionnel. Son intérêt réside dans la recherche sémantique, qui permet de repérer des travaux dont le vocabulaire ne correspond pas exactement aux mots-clés initiaux.
+
+Consensus a complété cette démarche par une recherche centrée sur le lien entre le nombre de signatures et l'action parlementaire au Royaume-Uni. Les résultats des deux outils ont servi au repérage documentaire, et non à remplacer la consultation des articles. La sélection privilégie les travaux portant sur les mécanismes institutionnels, la mobilisation et les effets des pétitions. Il s'agit d'une revue ciblée et non d'une revue systématique exhaustive.
+
+Zotero a servi à organiser les références et à préparer une exportation bibliographique au format BibTeX. Ce format facilite la circulation des références entre un logiciel bibliographique et un document scientifique. Les références de cette version sont également inscrites directement dans le document afin que sa compilation ne dépende pas des identifiants de citation propres à la bibliothèque Zotero.
+
+# Collecte de données
+
+## Source et outil de collecte
+
+Les données proviennent du [portail des pétitions du Parlement britannique](https://petition.parliament.uk/) et de son [interface JSON](https://petition.parliament.uk/petitions.json). Cette interface de programmation (API) permet de récupérer des données structurées sans devoir copier manuellement chaque pétition depuis le site Web.
+
+La collecte a été réalisée le 7 décembre 2026 dans Positron, environnement de développement permettant notamment d'exécuter des scripts R. Le paquet `jsonlite` permet de convertir les réponses JSON en objets manipulables dans R, tandis que `dplyr` facilite leur assemblage et leur transformation.
+
+## Procédure de collecte
+
+Une première requête a permis d'examiner la structure de la réponse et les variables disponibles. Un essai sur cinq pages a ensuite permis de vérifier la pagination et l'assemblage de 125 observations. La collecte complète a été automatisée à l'aide d'une boucle suivant le lien vers la page suivante. Un délai d'une seconde entre les requêtes et une sauvegarde intermédiaire toutes les 25 pages ont été prévus afin de limiter la fréquence des requêtes et de réduire les risques de perte de données.
+
+L'extrait suivant illustre le principe de la collecte. Il n'est pas exécuté lors du rendu du document, afin de conserver les résultats correspondant à la date de collecte.
+
+```{r}
+#| eval: false
+library(jsonlite)
+library(dplyr)
+url <- "https://petition.parliament.uk/petitions.json"
+liste_petitions <- list()
+while (!is.null(url)) {
+  resultat <- fromJSON(url, flatten = TRUE)
+  liste_petitions[[length(liste_petitions) + 1]] <- resultat$data
+  url <- resultat$links[["next"]]
+  Sys.sleep(1)
+}
+petitions_brutes <- bind_rows(liste_petitions)
+```
+
+La collecte a produit 17 807 observations uniques. Les dates de création s'étendent du 30 octobre 2024 au 6 décembre 2026. Le fichier RDS conserve les données collectées et une exportation CSV de douze variables facilite leur inspection.
+
+## Nettoyage et opérationnalisation
+
+| Statut | Nombre | Décision |
+|---|---:|---|
+| Rejetées | 9 331 | Exclues |
+| Ouvertes | 2 213 | Exclues |
+| Fermées | 6 263 | Retenues |
+| Total | 17 807 | |
+
+Les pétitions rejetées sont exclues parce qu'elles ne suivent pas le processus ordinaire de collecte de signatures. Les pétitions ouvertes sont exclues parce que leur mobilisation est encore en cours. L'analyse porte donc sur 6 263 pétitions fermées. Aucun identifiant du fichier exporté n'est dupliqué.
+
+| Variable | Opérationnalisation |
+|---|---|
+| Unité d'analyse | Une pétition électronique fermée |
+| Variable indépendante | Nombre de signatures enregistré |
+| Variable dépendante | Débat observé : 1 si une date de débat est renseignée, 0 sinon |
+| Variable institutionnelle | Atteinte du seuil de 100 000 signatures : 1 ou 0 |
+
+Le paquet `dplyr` permet de filtrer les observations, de sélectionner les variables et de créer les catégories de signatures. L'absence de date de débat signifie ici qu'aucun débat n'est enregistré au moment de la collecte, et non qu'un débat futur est impossible.
+
+# Analyse et visualisation des données
+
+## Stratégie d'analyse
+
+R a été utilisé pour produire les statistiques descriptives, comparer les proportions et effectuer un test exact de Fisher ainsi qu'une régression logistique exploratoire. Le paquet `ggplot2` permet de construire les graphiques à partir des variables et des transformations définies dans les scripts. Le paquet `scales` facilite la présentation des axes logarithmiques et des nombres selon les conventions françaises.
+
+```{r}
+#| label: preparation
+#| include: false
+library(dplyr)
+petitions <- readRDS("data/petitions_nettoyees.rds")
+```
+
+## Distribution des signatures
+
+```{r}
+#| label: statistiques
+petitions |>
+  summarise(N = n(), Minimum = min(signatures),
+            Mediane = median(signatures),
+            Moyenne = round(mean(signatures), 2),
+            Maximum = max(signatures)) |>
+  knitr::kable(col.names = c("Effectif", "Minimum", "Médiane", "Moyenne", "Maximum"),
+               format.args = list(big.mark = " ", decimal.mark = ","))
+```
+
+![Distribution du nombre de signatures](images/graphique1_distribution.png){#fig-distribution width=100%}
+
+La médiane est de 111 signatures, alors que la moyenne atteint environ 4 856 signatures. Cette différence témoigne d'une distribution fortement asymétrique. L'échelle logarithmique permet de représenter simultanément les pétitions peu populaires et celles qui recueillent plusieurs centaines de milliers de signatures. Les classes de l'histogramme sont définies sur cette échelle transformée.
+
+## Comparaison des taux de débat
+
+```{r}
+#| label: categories
+petitions |>
+  group_by(categorie_signatures) |>
+  summarise(Effectif = n(), Debats = sum(debat),
+            Taux = round(100 * mean(debat), 3), .groups = "drop") |>
+  knitr::kable(col.names = c("Signatures", "Pétitions", "Débats", "Taux (%)"),
+               format.args = list(big.mark = " ", decimal.mark = ","))
+```
+
+![Taux de débat selon le nombre de signatures](images/graphique2_categories.png){#fig-categories width=100%}
+
+Parmi les 6 263 pétitions fermées, 79 ont une date de débat renseignée, soit 1,26 %. Aucune des pétitions ayant recueilli moins de 10 000 signatures n'a été débattue. Entre 10 000 et 99 999 signatures, une seule pétition sur 306 a fait l'objet d'un débat. En revanche, 78 des 85 pétitions ayant atteint 100 000 signatures ont été débattues (91,76 %), contre une sur 6 178 sous ce seuil (0,016 %).
+
+Cette différence de près de 91,75 points de pourcentage suggère que les règles institutionnelles structurent fortement l'association observée. Elle ne permet toutefois pas d'isoler un effet causal du franchissement du seuil.
+
+## Comparaison des distributions
+
+![Signatures et débat parlementaire](images/graphique3_boxplot.png){#fig-boxplot width=100%}
+
+Les boîtes à moustaches montrent que les pétitions débattues recueillent généralement beaucoup plus de signatures que celles qui ne le sont pas. Les valeurs atypiques témoignent néanmoins de l'existence de pétitions très populaires sans débat enregistré. Les quartiles et moustaches sont calculés sur l'échelle logarithmique par `ggplot2`.
+
+## Test statistique et modèle exploratoire
+
+```{r}
+#| label: fisher
+#| results: hide
+tableau <- table(petitions$seuil_100000, petitions$debat)
+test_fisher <- fisher.test(tableau)
+```
+
+Le test exact de Fisher indique une association statistique entre l'atteinte du seuil et la tenue d'un débat (p < 2,2 × 10⁻¹⁶). Le rapport de cotes conditionnel affiché par R est numériquement extrême; il n'est donc pas retenu comme mesure principale de l'ampleur de l'association. Les proportions observées sont plus directement interprétables.
+
+```{r}
+#| label: regression
+#| results: hide
+modele <- glm(debat ~ log10(signatures), data = petitions,
+              family = binomial(link = "logit"))
+summary(modele)
+```
+
+La régression logistique exploratoire produit un coefficient positif pour le logarithme décimal des signatures (18,504; erreur standard : 3,829; p = 0,00000135). R signale toutefois que certaines probabilités ajustées sont numériquement égales à zéro ou à un. Ce problème, associé à la forte séparation des groupes, invite à la prudence. Le modèle ne représente pas explicitement la règle institutionnelle et n'est pas utilisé pour produire des prédictions ou des conclusions causales. Les tests sont interprétés comme des compléments exploratoires à la description du corpus, plutôt que comme une généralisation automatique à toutes les périodes parlementaires.
+
+# Discussion
+
+## Interprétation et limites
+
+Les résultats soutiennent l'hypothèse d'une association positive entre les signatures et la tenue d'un débat. Ils suggèrent surtout que la traduction institutionnelle de la mobilisation citoyenne est fortement structurée par le seuil de 100 000 signatures. Celui-ci n'est toutefois ni une garantie absolue ni une condition nécessaire dans le corpus observé. Sept pétitions ayant atteint le seuil ne présentent pas de date de débat et une pétition située sous le seuil a été débattue.
+
+Ces résultats ne permettent pas de conclure que les pétitions débattues influencent davantage les politiques publiques. Comme le soulignent les travaux recensés, l'engagement citoyen, l'accès à l'agenda et l'efficacité politique constituent des dimensions distinctes.
+
+Plusieurs limites doivent être considérées. La couverture temporelle est limitée aux données accessibles lors de la collecte. Certaines pétitions fermées récemment peuvent encore être débattues, ce qui introduit un suivi inégal. Par ailleurs, un débat peut avoir lieu avant la fermeture de la pétition : le nombre final de signatures peut donc être partiellement postérieur au débat. Enfin, les thèmes des pétitions, leur visibilité médiatique et le contexte politique ne sont pas contrôlés. L'analyse établit une association descriptive et non un effet causal.
+
+## Choix et évaluation critique des outils numériques
+
+La démarche privilégie l'accessibilité, la transparence et la possibilité de réutiliser les données et les scripts dans d'autres recherches institutionnelles. Les outils ont été choisis en fonction de leur complémentarité plutôt que dans l'objectif de multiplier les logiciels.
+
+| Critère | Appréciation critique |
+|---|---|
+| Accessibilité | R, Zotero et Quarto sont accessibles gratuitement; l'API est publique. Elicit et Consensus proposent des accès dont certaines fonctions peuvent être limitées ou payantes. |
+| Communauté | R et ses paquets bénéficient d'une documentation et d'une communauté importante. Les outils de recherche assistée par IA dépendent davantage de leurs interfaces et de leurs fournisseurs. |
+| Popularité dans le domaine | R et Zotero sont couramment utilisés en recherche en sciences sociales. Positron sert d'environnement de travail sans imposer un format propriétaire aux scripts R. |
+| Compatibilité | JSON, CSV, RDS, BibTeX et HTML permettent de relier collecte, analyse, bibliographie et diffusion. Le CSV facilite l'interopérabilité, tandis que le RDS préserve les objets R. |
+| Transparence et réplicabilité | Les scripts rendent les transformations inspectables; la conservation d'un instantané des données évite de dépendre exclusivement d'une API évolutive. Les résultats d'Elicit et Consensus sont moins facilement réplicables en raison de leurs mécanismes de classement et de leurs mises à jour. |
+| Adaptabilité et flexibilité | R permet de modifier les filtres, les seuils et les graphiques. Quarto combine texte, code et résultats dans un même document. Une adaptation à d'autres parlements exigerait néanmoins d'harmoniser leurs variables et procédures. |
+
+Le choix de Positron et de R implique une courbe d'apprentissage plus importante qu'un tableur, notamment pour la pagination et la gestion des erreurs. En contrepartie, la programmation rend les étapes explicites et permet de les répéter. La diffusion par Quarto et GitHub Pages prolonge cette logique en permettant de consulter le document et les scripts. La publication doit toutefois éviter de diffuser des renseignements personnels inutiles à l'analyse.
+
+## Conclusion
+
+Ce projet illustre la complémentarité des outils numériques à travers le cycle de recherche : repérage documentaire, gestion bibliographique, collecte automatisée, traitement statistique, visualisation et diffusion. Sur le plan scientifique, il met en évidence une association marquée entre la mobilisation citoyenne et le débat parlementaire, particulièrement autour du seuil institutionnel britannique. Une recherche ultérieure pourrait comparer ce mécanisme à ceux d'autres démocraties et intégrer les délais de traitement ainsi que le contexte politique.
+
+## Utilisation de l'intelligence artificielle
+
+ChatGPT a été utilisé pour accompagner la formulation de la question, la structuration du projet, la préparation et le débogage des scripts R, l'interprétation des sorties statistiques et la rédaction. Elicit et Consensus ont servi au repérage de publications. Les scripts ont été exécutés dans Positron et les résultats ainsi que les graphiques ont été examinés. La validation finale des interprétations, des références et du texte relève de l'auteur.
+
+# Références {.unnumbered}
+
+Blumenau, J. (2020, publication en ligne). Online activism and dyadic representation: Evidence from the UK e-petition system. *Legislative Studies Quarterly*. <https://doi.org/10.1111/lsq.12291>
+
+Hale, S. A., Margetts, H. et Yasseri, T. (2013). *Petition growth and success rates on the UK No. 10 Downing Street website*. arXiv. <https://arxiv.org/abs/1304.0588>
+
+Kies, R. et Seidenthal, S. (2020). Quand les e-pétitions influencent-elles la décision politique ? Une analyse du système de pétitions électroniques de la Chambre des députés du Luxembourg. *Participations*, 28, 177–202. <https://doi.org/10.3917/parti.028.0177>
+
+Leston-Bandeira, C. (2019). Parliamentary petitions and public engagement: An empirical analysis of the role of e-petitions. *Policy & Politics*, 47(3), 415–436. <https://doi.org/10.1332/030557319X15579230420117>
+
+Lindner, R. et Riehm, U. (2009). Electronic petitions and institutional modernization: International parliamentary e-petition systems in comparative perspective. *JeDEM*, 1(1), 1–11.
+
+Martin, L. (2026). E-petitioning Parliament: Understanding the connections between citizens and the UK Parliament. *Parliamentary Affairs*, 79, 22–45. <https://doi.org/10.1093/pa/gsaf003>
+
+Olejnik, M. (2024). When is grassroots lobbying effective? The case of the e-petitions at the national level in the UK. *Interest Groups & Advocacy*, 13, 213–243. <https://doi.org/10.1057/s41309-024-00208-8>
+
+Wright, S. (2016). ‘Success’ and online political participation: The case of Downing Street e-petitions. *Information, Communication & Society*, 19(6), 843–857. <https://doi.org/10.1080/1369118X.2015.1080285>
+
+Parlement britannique. (2026). *Petitions: JSON API*. Données collectées le 7 décembre 2026. <https://petition.parliament.uk/petitions.json>
