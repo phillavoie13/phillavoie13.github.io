@@ -3628,3 +3628,19 @@ h2 {
 .cv-preview:hover {
     transform: scale(1.03);
 }
+
+/* Aperçu du projet de session */
+
+#projets img.projet-preview {
+    width: 350px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 5px;
+    border: 1px solid #dddddd;
+    transition: transform 0.2s ease;
+}
+
+#projets img.projet-preview:hover {
+    transform: scale(1.03);
+}
+
