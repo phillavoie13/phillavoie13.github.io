@@ -375,4 +375,10 @@ print(graphique4)
 
 cat("Les quatre graphiques ont été sauvegardés.\n")
 
+# Creation de la vignette du projet
 
+file.copy(
+  "images/graphique4_seuil.png",
+  "projet.png",
+  overwrite = TRUE
+)

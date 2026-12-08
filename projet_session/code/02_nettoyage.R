@@ -9,7 +9,11 @@ library(dplyr)
 
 # 2. Importation des donnees brutes
 
-petitions_brutes <- readRDS("data/petitions_brutes.rds")
+petitions_brutes <- read.csv(
+  "data/petitions_brutes.csv",
+  fileEncoding = "UTF-8",
+  na.strings = c("", "NA")
+)
 
 # 3. Selection et transformation des variables
 
@@ -71,5 +75,6 @@ write.csv(
 
 cat("Nettoyage termine.\n")
 cat("Nombre de petitions :", nrow(petitions), "\n")
+
 
 
